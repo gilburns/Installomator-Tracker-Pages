@@ -52,7 +52,11 @@ export function reviewOf(pr) {
 
 // Reviewers whose latest review approves the PR. Installomator wants more than
 // one, so a PR can have approvals and still need review.
-export const approvalsOf = (pr) => pr.reviews.filter((r) => r.state === 'APPROVED').length;
+export const approversOf = (pr) => pr.reviews.filter((r) => r.state === 'APPROVED').map((r) => r.reviewer);
+export const approvalsOf = (pr) => approversOf(pr).length;
+
+// "Approved by jsmith", or "Approved by jsmith, adoe" when there are several.
+export const approvedByText = (pr) => `Approved by ${approversOf(pr).join(', ')}`;
 
 // One reviewer's latest review.
 export const reviewStateText = (state) =>

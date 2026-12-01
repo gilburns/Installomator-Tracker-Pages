@@ -1,7 +1,7 @@
 ---
 import fs from 'node:fs';
 import Base from '../../layouts/Base.astro';
-import { SOURCES, approvalsOf, changeOf, checksOf, formatDate, iconSrc, labelPRs, prHref, reviewOf } from '../../lib/apps.js';
+import { SOURCES, approvalsOf, approvedByText, changeOf, checksOf, formatDate, iconSrc, labelPRs, prHref, reviewOf } from '../../lib/apps.js';
 
 // Copied from the tracker by scripts/build-data.mjs; not linked when missing.
 const hasCsv = fs.existsSync('public/data/label_prs.csv');
@@ -75,7 +75,7 @@ const oldestOpened = (e) => e.pullRequests.reduce((min, pr) => (pr.createdAt < m
                   <span class="chips">
                     <span class:list={['chip', changeOf(pr).chip]}>{changeOf(pr).text}</span>
                     <span class:list={['chip', review.chip]}>{review.text}</span>
-                    {review.key !== 'approved' && approvalsOf(pr) > 0 && <span class="chip new">{approvalsOf(pr)} {approvalsOf(pr) === 1 ? 'approval' : 'approvals'}</span>}
+                    {review.key !== 'approved' && approvalsOf(pr) > 0 && <span class="chip new">{approvedByText(pr)}</span>}
                     {pr.mergeable === 'CONFLICTING' && <span class="chip warn">Merge conflicts</span>}
                     {checks?.chip === 'warn' && <span class="chip warn">{checks.text}</span>}
                     <span class="muted small">{pr.author.login} · updated {formatDate(pr.updatedAt)}</span>
