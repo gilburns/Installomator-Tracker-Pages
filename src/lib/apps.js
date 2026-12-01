@@ -44,15 +44,21 @@ export function reviewOf(pr) {
   if (pr.isDraft) return { key: 'draft', text: 'Draft', chip: 'plain' };
   switch (pr.reviewDecision) {
     case 'APPROVED': return { key: 'approved', text: 'Approved', chip: 'new' };
-    case 'CHANGES_REQUESTED': return { key: 'changes', text: 'Changes requested', chip: 'warn' };
+    case 'CHANGES_REQUESTED': {
+      const by = reviewersWith(pr, 'CHANGES_REQUESTED');
+      return { key: 'changes', text: by.length ? `Changes requested by ${by.join(', ')}` : 'Changes requested', chip: 'warn' };
+    }
     case 'REVIEW_REQUIRED': return { key: 'review', text: 'Review required', chip: '' };
     default: return { key: 'none', text: 'No review decision', chip: 'plain' };
   }
 }
 
+// Reviewers whose latest review is in the given state.
+const reviewersWith = (pr, state) => pr.reviews.filter((r) => r.state === state).map((r) => r.reviewer);
+
 // Reviewers whose latest review approves the PR. Installomator wants more than
 // one, so a PR can have approvals and still need review.
-export const approversOf = (pr) => pr.reviews.filter((r) => r.state === 'APPROVED').map((r) => r.reviewer);
+export const approversOf = (pr) => reviewersWith(pr, 'APPROVED');
 export const approvalsOf = (pr) => approversOf(pr).length;
 
 // "Approved by jsmith", or "Approved by jsmith, adoe" when there are several.
