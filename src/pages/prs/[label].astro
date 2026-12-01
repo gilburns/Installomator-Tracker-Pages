@@ -2,7 +2,7 @@
 import Base from '../../layouts/Base.astro';
 import CopyButton from '../../components/CopyButton.astro';
 import {
-  SOURCES, appHref, approvalsOf, changeOf, checksOf, formatDate, iconSrc, labelPRs, labelSourceUrl, prHref, reviewOf, reviewStateText,
+  SOURCES, appHref, approvalsOf, approvedByText, changeOf, checksOf, formatDate, iconSrc, labelPRs, labelSourceUrl, prHref, reviewOf, reviewStateText,
 } from '../../lib/apps.js';
 
 export function getStaticPaths() {
@@ -68,7 +68,7 @@ const prCount = prs.length === 1 ? 'An open pull request' : `${prs.length} open 
         <p class="chips">
           <span class:list={['chip', change.chip]}>{change.text}</span>
           <span class:list={['chip', review.chip]}>{review.text}</span>
-          {review.key !== 'approved' && approvalsOf(pr) > 0 && <span class="chip new">{approvalsOf(pr)} {approvalsOf(pr) === 1 ? 'approval' : 'approvals'}</span>}
+          {review.key !== 'approved' && approvalsOf(pr) > 0 && <span class="chip new">{approvedByText(pr)}</span>}
           {pr.isDraft && pr.reviewDecision && <span class="chip plain">{reviewOf({ ...pr, isDraft: false }).text}</span>}
           {pr.mergeable === 'CONFLICTING' && <span class="chip warn">Merge conflicts</span>}
           {checks && <span class:list={['chip', checks.chip]}>{checks.text}</span>}
